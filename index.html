@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cykl — abonamenty</title>
+  <meta name="description" content="Spis subskrypcji: koszt miesięczny, roczny i najbliższe płatności. Dane zostają w przeglądarce.">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3efe6">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141311">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e5c4a'/%3E%3Ccircle cx='16' cy='16' r='6' fill='none' stroke='%23f4efe6' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <p class="eyebrow">Prywatny spis</p>
+      <h1>Cykl</h1>
+      <p class="lede">Abonamenty i subskrypcje w jednym miejscu. Średnia na miesiąc, suma na rok i to, co naprawdę spadnie w ciągu 30 dni. Zostaje tylko na tym urządzeniu.</p>
+    </header>
+
+    <section class="stats" aria-label="Podsumowanie">
+      <article>
+        <p>Na miesiąc</p>
+        <strong id="stat-month">0,00 zł</strong>
+        <span>średnia z okresów</span>
+      </article>
+      <article>
+        <p>Na rok</p>
+        <strong id="stat-year">0,00 zł</strong>
+        <span>12 × miesiąc</span>
+      </article>
+      <article>
+        <p>Do zapłaty</p>
+        <strong id="stat-soon">0,00 zł</strong>
+        <span id="stat-soon-hint">najbliższe 30 dni</span>
+      </article>
+      <article>
+        <p>Aktywne</p>
+        <strong id="stat-count">0</strong>
+        <span id="stat-paused">wstrzymane: 0</span>
+      </article>
+    </section>
+
+    <section id="breakdown" class="panel" hidden>
+      <h2>Udział w koszcie miesięcznym</h2>
+      <ul id="breakdown-list" class="bars"></ul>
+    </section>
+
+    <section class="panel">
+      <h2 id="form-title">Nowa pozycja</h2>
+      <form id="form" autocomplete="off" novalidate>
+        <div class="fields">
+          <div class="field span-2">
+            <label for="name">Nazwa</label>
+            <input id="name" name="nazwa" type="text" maxlength="80" required placeholder="np. Netflix, domena, siłownia">
+          </div>
+          <div class="field">
+            <label for="amount">Kwota jednej płatności</label>
+            <input id="amount" name="kwota" type="text" inputmode="decimal" maxlength="12" required placeholder="49,99" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="period">Okres</label>
+            <select id="period" name="okres">
+              <option value="month">Co miesiąc</option>
+              <option value="year">Co rok</option>
+              <option value="quarter">Co kwartał</option>
+              <option value="week">Co tydzień</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="next">Następna płatność</label>
+            <input id="next" name="data" type="date" required>
+          </div>
+          <div class="field">
+            <label for="category">Kategoria</label>
+            <select id="category" name="kategoria">
+              <option value="obraz">Obraz i dźwięk</option>
+              <option value="praca">Praca i chmura</option>
+              <option value="siec">Telefon i sieć</option>
+              <option value="dom">Dom i rachunki</option>
+              <option value="zdrowie">Zdrowie</option>
+              <option value="nauka">Nauka</option>
+              <option value="transport">Transport</option>
+              <option value="inne">Inne</option>
+            </select>
+          </div>
+          <div class="field span-2">
+            <label for="note">Notatka <span class="opt">(opcjonalnie)</span></label>
+            <input id="note" name="notatka" type="text" maxlength="140" placeholder="plan, numer konta, od kiedy">
+          </div>
+        </div>
+        <p id="form-error" class="error" role="alert" hidden></p>
+        <div class="form-actions">
+          <button id="save" class="btn primary" type="submit">Dodaj do listy</button>
+          <button id="cancel" class="btn" type="button" hidden>Anuluj edycję</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="list-title">
+      <div class="list-head">
+        <h2 id="list-title">Lista</h2>
+        <div class="tools">
+          <div class="field">
+            <label for="query">Szukaj</label>
+            <input id="query" type="search" placeholder="Nazwa lub notatka">
+          </div>
+          <div class="field">
+            <label for="sort">Sortowanie</label>
+            <select id="sort">
+              <option value="next">Najbliższa płatność</option>
+              <option value="cost">Najdroższe miesięcznie</option>
+              <option value="name">Nazwa</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <p id="empty" class="empty">Nie masz jeszcze żadnej pozycji. Dodaj streaming, domenę albo karnet — zobaczysz, ile wraca co miesiąc.</p>
+      <p id="no-match" class="empty" hidden>Nic nie pasuje do wyszukiwania.</p>
+      <ul id="active-list" class="cards"></ul>
+      <h3 id="paused-title" class="subhead" hidden>Wstrzymane — poza sumami</h3>
+      <ul id="paused-list" class="cards"></ul>
+    </section>
+
+    <section class="panel quiet">
+      <h2>Kopia na urządzeniu</h2>
+      <p class="fine">Eksport zapisuje plik JSON. Import dopisuje pozycje do listy. Nic nie wychodzi z przeglądarki. Tydzień liczony jest jako kwota × 52 ÷ 12, kwartał jako ÷ 3, rok jako ÷ 12.</p>
+      <div class="form-actions">
+        <button id="export" class="btn" type="button">Eksportuj JSON</button>
+        <button id="import-btn" class="btn" type="button">Importuj JSON</button>
+        <button id="wipe" class="btn danger" type="button">Wyczyść listę</button>
+        <input id="import-file" type="file" accept="application/json,.json" hidden>
+      </div>
+    </section>
+
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <noscript><p class="error">Cykl potrzebuje JavaScriptu. Dane i tak zostają tylko w tej przeglądarce.</p></noscript>
+  </main>
+  <script type="module" src="script.js"></script>
+</body>
+</html>
